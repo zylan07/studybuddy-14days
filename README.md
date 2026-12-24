@@ -4,8 +4,28 @@ StudyBuddy is an AI study assistant for Core Computer Science fundamentals (Oper
 
 ## Tech Stack (So Far)
 - Python 3 + `.venv`
-- LangChain (`langchain`, `langchain-groq`, `langchain-ollama`)
+- `python-dotenv` for environment and API key management
+- LangChain (`langchain`, `langchain-groq`, `langchain-ollama`, LCEL)
 - Groq (`openai/gpt-oss-20b` default) and local Ollama (`llama3.2:1b-instruct-q4_K_M`)
+
+## Current Structure
+```text
+studybuddy-14days/
+  studybuddy/
+    llm.py
+    chains.py
+  daily/
+    day01.md
+    day02.md
+    day03.md
+    day04.md
+  data/
+  n8n/
+  .env.example
+  .gitignore
+  requirements.txt
+  README.md
+```
 
 ## Daily Progress
 
@@ -13,3 +33,6 @@ StudyBuddy is an AI study assistant for Core Computer Science fundamentals (Oper
 - **Day 1:** AI vs ML vs DL vs GenAI, LLM training stages, chatbot vs agent comparison, and non-determinism / grounding tests (`daily/day01.md`)
 - **Day 2:** Python `.venv` setup, `.env` secret management, `get_llm()` wrapper with `ChatGroq` in `studybuddy/llm.py`, plus system-prompt persona and temperature (0 vs 1) tests (`daily/day02.md`)
 - **Day 3:** 3-model benchmark on Core CS prompts comparing Groq Large (`openai/gpt-oss-120b`), Groq Small (`openai/gpt-oss-20b`), and local Ollama (`llama3.2:1b-instruct-q4_K_M`), plus `LLM_PROVIDER` switching in `studybuddy/llm.py` (`daily/day03.md`)
+
+### Phase 2: Your First AI Workflows (Days 4-7)
+- **Day 4:** Built `explain_chain` and a two-step `study_chain` using `ChatPromptTemplate`, LCEL (`|`), `RunnableLambda`, and `StrOutputParser` in `studybuddy/chains.py`; tested school vs. college depth on Virtual Memory and ran `.batch()` across Virtual Memory and Paging, ACID Properties, and DNS (`daily/day04.md`)
