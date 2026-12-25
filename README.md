@@ -5,7 +5,8 @@ StudyBuddy is an AI study assistant for Core Computer Science fundamentals (Oper
 ## Tech Stack (So Far)
 - Python 3 + `.venv`
 - `python-dotenv` for environment and API key management
-- LangChain (`langchain`, `langchain-groq`, `langchain-ollama`, LCEL)
+- Pydantic for schema definition and field validation
+- LangChain (`langchain`, `langchain-groq`, `langchain-ollama`, LCEL, `with_structured_output`)
 - Groq (`openai/gpt-oss-20b` default) and local Ollama (`llama3.2:1b-instruct-q4_K_M`)
 
 ## Current Structure
@@ -14,11 +15,13 @@ studybuddy-14days/
   studybuddy/
     llm.py
     chains.py
+    schemas.py
   daily/
     day01.md
     day02.md
     day03.md
     day04.md
+    day05.md
   data/
   n8n/
   .env.example
@@ -36,3 +39,4 @@ studybuddy-14days/
 
 ### Phase 2: Your First AI Workflows (Days 4-7)
 - **Day 4:** Built `explain_chain` and a two-step `study_chain` using `ChatPromptTemplate`, LCEL (`|`), `RunnableLambda`, and `StrOutputParser` in `studybuddy/chains.py`; tested school vs. college depth on Virtual Memory and ran `.batch()` across Virtual Memory and Paging, ACID Properties, and DNS (`daily/day04.md`)
+- **Day 5:** Added Pydantic models (`Flashcard`, `FlashcardSet`, `QuizQuestion`, `QuizSet`) with option/index validators in `studybuddy/schemas.py`, added `make_flashcards()` and `make_quiz()` to `studybuddy/chains.py`, and ran a terminal quiz on Deadlocks and Paging catching a factual flaw in Q1 (`daily/day05.md`)
