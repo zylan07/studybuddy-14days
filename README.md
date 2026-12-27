@@ -2,16 +2,41 @@
 
 StudyBuddy is an AI study assistant for Core Computer Science fundamentals (Operating Systems, DBMS, and Computer Networks), built across the 14 Days of AI Agents challenge by Indian Data Club and Codebasics. Over 14 days, it evolves from basic LLM API calls and LangChain prompt chains into structured flashcards and quizzes, conversation memory, a Streamlit web interface, a document-grounded RAG pipeline with source citations, and an n8n AI Agent backed by a persistent vector database and NVIDIA NIMs.
 
+## StudyBuddy v0.1 Preview
+
+![StudyBuddy v0.1 Web App](assets/studybuddy-v0.1.png)
+
+## Features (v0.1)
+- **Chat with Memory:** Conversational Core CS tutor using a pinned system persona and sliding-window memory (`1 system + last 10 messages`), persisted across reruns via `st.session_state` with a live memory counter in the sidebar.
+- **Two-Step Explain Workflow:** Enters a topic and depth level (`school`, `college`, or `professional`), runs `study_chain`, and outputs 3 concise revision bullet points.
+- **Structured Flashcards:** Generates 5 Pydantic-validated Q&A cards via `with_structured_output()` and renders each card inside a collapsible `st.expander`, backed by retry handling for occasional tool-call formatting slips.
+- **Provider Switching:** Swap between Groq cloud models and local Ollama by changing `LLM_PROVIDER` in `.env` without editing app code.
+
 ## Tech Stack (So Far)
 - Python 3 + `.venv`
+- Streamlit for the web UI
 - `python-dotenv` for environment and API key management
 - Pydantic for schema definition and field validation
 - LangChain (`langchain`, `langchain-groq`, `langchain-ollama`, LCEL, `with_structured_output`, message history)
 - Groq (`openai/gpt-oss-20b` default) and local Ollama (`llama3.2:1b-instruct-q4_K_M`)
 
+## Quick Start
+1. Create and activate `.venv`, then install dependencies:
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   ```
+2. Copy `.env.example` to `.env` and add your `GROQ_API_KEY` (or configure Ollama).
+3. Launch StudyBuddy:
+   ```powershell
+   .\.venv\Scripts\python.exe -m streamlit run app.py
+   ```
+
 ## Current Structure
 ```text
 studybuddy-14days/
+  assets/
+    studybuddy-v0.1.png
   studybuddy/
     llm.py
     chains.py
@@ -24,8 +49,10 @@ studybuddy-14days/
     day04.md
     day05.md
     day06.md
+    day07.md
   data/
   n8n/
+  app.py
   .env.example
   .gitignore
   requirements.txt
@@ -43,3 +70,4 @@ studybuddy-14days/
 - **Day 4:** Built `explain_chain` and a two-step `study_chain` using `ChatPromptTemplate`, LCEL (`|`), `RunnableLambda`, and `StrOutputParser` in `studybuddy/chains.py`; tested school vs. college depth on Virtual Memory and ran `.batch()` across Virtual Memory and Paging, ACID Properties, and DNS (`daily/day04.md`)
 - **Day 5:** Added Pydantic models (`Flashcard`, `FlashcardSet`, `QuizQuestion`, `QuizSet`) with option/index validators in `studybuddy/schemas.py`, added `make_flashcards()` and `make_quiz()` to `studybuddy/chains.py`, and ran a terminal quiz on Deadlocks and Paging catching a factual flaw in Q1 (`daily/day05.md`)
 - **Day 6:** Built `studybuddy/chat.py` with a pinned StudyBuddy tutor persona, `new_history()`, `trim_history()`, and `chat(history, user_text)`; tested full history vs. a 4-message sliding window (`daily/day06.md`)
+- **Day 7 (v0.1):** Shipped the Streamlit web app in `app.py` combining chat memory, **Explain**, and **Flashcards** expanders; updated `requirements.txt`, added retry handling in `studybuddy/chains.py` for malformed tool calls, resolved `.venv` vs. global Python `PATH` issues, and tagged release `v0.1` (`daily/day07.md`)
