@@ -1,3 +1,4 @@
+from langchain_core.documents import Document
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableLambda
@@ -35,6 +36,34 @@ study_chain = (
     | llm
     | StrOutputParser()
 )
+
+summarise_prompt = ChatPromptTemplate.from_messages([
+    (
+        "system",
+        (
+            "You are a Computer Science study assistant. Summarise the provided study material "
+            "clearly for a college learner in 5 concise bullet points. Stick strictly to the given text "
+            "and do not invent extra facts. Do not use emojis."
+        ),
+    ),
+    ("human", "Summarise this material in 5 bullet points:\n\n{text}"),
+])
+
+summarise_chain = summarise_prompt | llm | StrOutputParser()
+
+reduce_prompt = ChatPromptTemplate.from_messages([
+    (
+        "system",
+        (
+            "You combine section summaries of Computer Science study notes into one unified, "
+            "non-redundant summary of 5 to 7 concise bullet points. Stick strictly to the provided "
+            "summaries and do not invent extra facts. Do not use emojis."
+        ),
+    ),
+    ("human", "Combine these partial summaries into one final summary:\n\n{text}"),
+])
+
+reduce_chain = reduce_prompt | llm | StrOutputParser()
 
 flashcard_prompt = ChatPromptTemplate.from_messages([
     (
@@ -74,6 +103,45 @@ def _invoke_with_retry(chain, payload: dict, max_attempts: int = 3):
             )
             if not is_schema_glitch or attempt == max_attempts:
                 raise
+
+
+def summarise_stuff(text: str, max_chars: int = 8000) -> str:
+    """Stuff method: send up to max_chars of cleaned text in a single prompt."""
+    cleaned = " ".join(text.split())[:max_chars]
+    if not cleaned:
+        raise ValueError("No text content available to summarise.")
+    return summarise_chain.invoke({"text": cleaned})
+
+
+def summarise_map_reduce(
+    docs: list[Document],
+    max_chunk_chars: int = 6000,
+    max_concurrency: int = 2,
+) -> tuple[list[str], str]:
+    """Map-reduce method: summarise each Document, then merge partial summaries."""
+    payloads = []
+    for doc in docs:
+        cleaned = " ".join(doc.page_content.split())[:max_chunk_chars]
+        if cleaned:
+            payloads.append({"text": cleaned})
+
+    if not payloads:
+        raise ValueError("No readable text found in the provided documents.")
+
+    page_summaries = summarise_chain.batch(
+        payloads,
+        config={"max_concurrency": max_concurrency},
+    )
+
+    if len(page_summaries) == 1:
+        return page_summaries, page_summaries[0]
+
+    combined = "\n\n".join(
+        f"Section {idx}:\n{summary}"
+        for idx, summary in enumerate(page_summaries, start=1)
+    )
+    final_summary = reduce_chain.invoke({"text": combined})
+    return page_summaries, final_summary
 
 
 def make_flashcards(topic: str, count: int = 5) -> FlashcardSet:

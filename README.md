@@ -6,10 +6,11 @@ StudyBuddy is an AI study assistant for Core Computer Science fundamentals (Oper
 
 ![StudyBuddy v0.1 Web App](assets/studybuddy-v0.1.png)
 
-## Features (v0.1)
+## Features (So Far)
 - **Chat with Memory:** Conversational Core CS tutor using a pinned system persona and sliding-window memory (`1 system + last 10 messages`), persisted across reruns via `st.session_state` with a live memory counter in the sidebar.
-- **Two-Step Explain Workflow:** Enters a topic and depth level (`school`, `college`, or `professional`), runs `study_chain`, and outputs 3 concise revision bullet points.
+- **Two-Step Explain Workflow:** Takes a topic and depth level (`school`, `college`, or `professional`), runs `study_chain`, and outputs 3 concise revision bullet points.
 - **Structured Flashcards:** Generates 5 Pydantic-validated Q&A cards via `with_structured_output()` and renders each card inside a collapsible `st.expander`, backed by retry handling for occasional tool-call formatting slips.
+- **Document Loading & Summarisation:** Loads PDF and TXT notes from `data/` (plus public web pages via `WebBaseLoader`) with preserved source/page metadata, and summarises notes using either **stuff** (fast, single prompt) or **map-reduce** (multi-page batch + reduce).
 - **Provider Switching:** Swap between Groq cloud models and local Ollama by changing `LLM_PROVIDER` in `.env` without editing app code.
 
 ## Tech Stack (So Far)
@@ -17,7 +18,8 @@ StudyBuddy is an AI study assistant for Core Computer Science fundamentals (Oper
 - Streamlit for the web UI
 - `python-dotenv` for environment and API key management
 - Pydantic for schema definition and field validation
-- LangChain (`langchain`, `langchain-groq`, `langchain-ollama`, LCEL, `with_structured_output`, message history)
+- LangChain (`langchain`, `langchain-community`, `langchain-groq`, `langchain-ollama`, LCEL, `with_structured_output`, message history, document loaders)
+- `pypdf` and `beautifulsoup4` for PDF and web document loading
 - Groq (`openai/gpt-oss-20b` default) and local Ollama (`llama3.2:1b-instruct-q4_K_M`)
 
 ## Quick Start
@@ -37,11 +39,15 @@ StudyBuddy is an AI study assistant for Core Computer Science fundamentals (Oper
 studybuddy-14days/
   assets/
     studybuddy-v0.1.png
+  data/
+    dns_notes.txt
+    os_deadlocks.pdf
   studybuddy/
     llm.py
     chains.py
     schemas.py
     chat.py
+    loaders.py
   daily/
     day01.md
     day02.md
@@ -50,7 +56,7 @@ studybuddy-14days/
     day05.md
     day06.md
     day07.md
-  data/
+    day08.md
   n8n/
   app.py
   .env.example
@@ -71,3 +77,6 @@ studybuddy-14days/
 - **Day 5:** Added Pydantic models (`Flashcard`, `FlashcardSet`, `QuizQuestion`, `QuizSet`) with option/index validators in `studybuddy/schemas.py`, added `make_flashcards()` and `make_quiz()` to `studybuddy/chains.py`, and ran a terminal quiz on Deadlocks and Paging catching a factual flaw in Q1 (`daily/day05.md`)
 - **Day 6:** Built `studybuddy/chat.py` with a pinned StudyBuddy tutor persona, `new_history()`, `trim_history()`, and `chat(history, user_text)`; tested full history vs. a 4-message sliding window (`daily/day06.md`)
 - **Day 7 (v0.1):** Shipped the Streamlit web app in `app.py` combining chat memory, **Explain**, and **Flashcards** expanders; updated `requirements.txt`, added retry handling in `studybuddy/chains.py` for malformed tool calls, resolved `.venv` vs. global Python `PATH` issues, and tagged release `v0.1` (`daily/day07.md`)
+
+### Phase 3: Chat with Your Documents (Days 8-11)
+- **Day 8:** Built `studybuddy/loaders.py` (`load_pdf`, `load_text`, `load_web`, `load_all`) using `PyPDFLoader`, `TextLoader`, and `WebBaseLoader`; added `summarise_chain`, `reduce_chain`, `summarise_stuff()`, and `summarise_map_reduce()` to `studybuddy/chains.py`; added a **Summarise my notes** button to `app.py`; tested loading `data/os_deadlocks.pdf`, `data/dns_notes.txt`, and Wikipedia ACID, comparing stuff (1.51s, 1 call, truncated at 8,000 chars) vs. map-reduce (7.57s, 5 calls, all 4 pages) (`daily/day08.md`)

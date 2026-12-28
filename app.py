@@ -1,8 +1,16 @@
+import time
+
 import streamlit as st
 from langchain_core.messages import HumanMessage
 
-from studybuddy.chains import make_flashcards, study_chain
+from studybuddy.chains import (
+    make_flashcards,
+    study_chain,
+    summarise_map_reduce,
+    summarise_stuff,
+)
 from studybuddy.chat import DEFAULT_MAX_MESSAGES, chat, new_history
+from studybuddy.loaders import load_all
 
 st.set_page_config(page_title="StudyBuddy", layout="centered")
 
@@ -13,6 +21,8 @@ if "explain_result" not in st.session_state:
     st.session_state.explain_result = None
 if "flashcard_result" not in st.session_state:
     st.session_state.flashcard_result = None
+if "notes_summary_result" not in st.session_state:
+    st.session_state.notes_summary_result = None
 
 st.title("StudyBuddy")
 st.caption("Core CS AI Study Assistant — Operating Systems, DBMS, and Computer Networks")
@@ -34,12 +44,22 @@ with st.sidebar:
     flashcards_clicked = col2.button("Flashcards")
 
     st.divider()
+    st.subheader("My Notes (data/)")
+    summary_method = st.radio(
+        "Summary method",
+        ["map-reduce", "stuff"],
+        horizontal=True,
+    )
+    summarise_clicked = st.button("Summarise my notes")
+
+    st.divider()
     memory_status = st.empty()
 
     if st.button("Clear Chat & Results"):
         st.session_state.history = new_history()
         st.session_state.explain_result = None
         st.session_state.flashcard_result = None
+        st.session_state.notes_summary_result = None
         st.rerun()
 
     st.caption("Switch between Groq and Ollama using LLM_PROVIDER in .env.")
@@ -59,6 +79,7 @@ if explain_clicked:
                 "points": points,
             }
             st.session_state.flashcard_result = None
+            st.session_state.notes_summary_result = None
         except Exception as exc:
             st.error(f"Could not explain '{cleaned_topic}': {exc}")
 
@@ -72,10 +93,40 @@ if flashcards_clicked:
                 card_set = make_flashcards(cleaned_topic, count=5)
             st.session_state.flashcard_result = card_set
             st.session_state.explain_result = None
+            st.session_state.notes_summary_result = None
         except Exception as exc:
             st.error(f"Could not generate flashcards for '{cleaned_topic}': {exc}")
 
-# Display Explain or Flashcards output above the chat
+if summarise_clicked:
+    try:
+        with st.spinner(f"Loading data/ and summarising ({summary_method})..."):
+            started = time.perf_counter()
+            docs = load_all("data")
+            if not docs:
+                st.warning("No PDF or TXT files with readable text were found in data/.")
+            else:
+                sources = sorted(
+                    {str(doc.metadata.get("source", "unknown")) for doc in docs}
+                )
+                if summary_method == "stuff":
+                    combined_text = "\n\n".join(doc.page_content for doc in docs)
+                    summary = summarise_stuff(combined_text)
+                else:
+                    _, summary = summarise_map_reduce(docs)
+                elapsed = time.perf_counter() - started
+                st.session_state.notes_summary_result = {
+                    "method": summary_method,
+                    "doc_count": len(docs),
+                    "sources": sources,
+                    "elapsed": elapsed,
+                    "summary": summary,
+                }
+                st.session_state.explain_result = None
+                st.session_state.flashcard_result = None
+    except Exception as exc:
+        st.error(f"Could not summarise notes in data/: {exc}")
+
+# Display Explain, Flashcards, or Notes Summary output above the chat
 if st.session_state.explain_result is not None:
     data = st.session_state.explain_result
     with st.container(border=True):
@@ -89,6 +140,16 @@ if st.session_state.flashcard_result is not None:
         for idx, card in enumerate(card_set.cards, start=1):
             with st.expander(f"Card {idx}: {card.question}"):
                 st.write(card.answer)
+
+if st.session_state.notes_summary_result is not None:
+    data = st.session_state.notes_summary_result
+    with st.container(border=True):
+        st.subheader(f"Notes Summary ({data['method']})")
+        st.caption(
+            f"Loaded {data['doc_count']} document(s) from {', '.join(data['sources'])} "
+            f"in {data['elapsed']:.2f}s"
+        )
+        st.markdown(data["summary"])
 
 # Render chat history (skip index 0, which holds the pinned SystemMessage)
 for msg in st.session_state.history[1:]:

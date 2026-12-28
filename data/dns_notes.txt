@@ -1,0 +1,23 @@
+Domain Name System (DNS) - Quick Study Notes
+
+1. Purpose
+DNS translates human-readable domain names (such as example.com) into IP addresses (IPv4 or IPv6) so browsers and applications can locate servers across the Internet.
+
+2. Main Server Hierarchy
+- Recursive Resolver: Usually operated by an ISP or public provider (e.g., 1.1.1.1, 8.8.8.8). Accepts client queries and chases referrals across the hierarchy until it finds an answer or hits a cache.
+- Root Name Server: Sits at the top of the hierarchy and directs the resolver to the appropriate Top-Level Domain (TLD) server (such as .com, .org, or .in).
+- TLD Name Server: Tracks authoritative name servers for every domain registered under that extension.
+- Authoritative Name Server: Holds the actual DNS resource records for a specific domain and returns the final IP address or record.
+
+3. Common Record Types
+- A: Maps a hostname to a 32-bit IPv4 address.
+- AAAA: Maps a hostname to a 128-bit IPv6 address.
+- CNAME: Creates an alias pointing one domain name to another canonical domain name.
+- MX: Specifies the mail servers responsible for accepting email for a domain.
+- NS: Identifies the authoritative name servers for a DNS zone.
+
+4. Caching and TTL
+Every DNS response includes a Time To Live (TTL) value in seconds. Resolvers, operating systems, and browsers cache the answer for that duration to cut lookup latency and reduce load on upstream servers.
+
+5. Transport Protocol
+Standard DNS queries and responses typically travel over UDP port 53 for speed. TCP port 53 is used for zone transfers, DNSSEC-heavy replies, or responses that exceed the UDP payload limit.
