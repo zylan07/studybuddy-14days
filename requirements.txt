@@ -1,8 +1,12 @@
 langchain
 langchain-community
 langchain-groq
+langchain-huggingface
 langchain-ollama
+langchain-text-splitters
+numpy
 python-dotenv
 pypdf
 beautifulsoup4
+sentence-transformers
 streamlit

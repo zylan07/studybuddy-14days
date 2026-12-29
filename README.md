@@ -11,6 +11,7 @@ StudyBuddy is an AI study assistant for Core Computer Science fundamentals (Oper
 - **Two-Step Explain Workflow:** Takes a topic and depth level (`school`, `college`, or `professional`), runs `study_chain`, and outputs 3 concise revision bullet points.
 - **Structured Flashcards:** Generates 5 Pydantic-validated Q&A cards via `with_structured_output()` and renders each card inside a collapsible `st.expander`, backed by retry handling for occasional tool-call formatting slips.
 - **Document Loading & Summarisation:** Loads PDF and TXT notes from `data/` (plus public web pages via `WebBaseLoader`) with preserved source/page metadata, and summarises notes using either **stuff** (fast, single prompt) or **map-reduce** (multi-page batch + reduce).
+- **Chunking & Local Embeddings:** Splits loaded notes into overlapping chunks (`chunk_size=1000`, `chunk_overlap=200`) and embeds text locally on CPU using `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions) in `studybuddy/kb.py`.
 - **Provider Switching:** Swap between Groq cloud models and local Ollama by changing `LLM_PROVIDER` in `.env` without editing app code.
 
 ## Tech Stack (So Far)
@@ -18,8 +19,9 @@ StudyBuddy is an AI study assistant for Core Computer Science fundamentals (Oper
 - Streamlit for the web UI
 - `python-dotenv` for environment and API key management
 - Pydantic for schema definition and field validation
-- LangChain (`langchain`, `langchain-community`, `langchain-groq`, `langchain-ollama`, LCEL, `with_structured_output`, message history, document loaders)
+- LangChain (`langchain`, `langchain-community`, `langchain-groq`, `langchain-huggingface`, `langchain-ollama`, `langchain-text-splitters`, LCEL, `with_structured_output`, message history, document loaders)
 - `pypdf` and `beautifulsoup4` for PDF and web document loading
+- `sentence-transformers` (`all-MiniLM-L6-v2`) and `numpy` for local embeddings and similarity scoring
 - Groq (`openai/gpt-oss-20b` default) and local Ollama (`llama3.2:1b-instruct-q4_K_M`)
 
 ## Quick Start
@@ -48,6 +50,7 @@ studybuddy-14days/
     schemas.py
     chat.py
     loaders.py
+    kb.py
   daily/
     day01.md
     day02.md
@@ -57,6 +60,7 @@ studybuddy-14days/
     day06.md
     day07.md
     day08.md
+    day09.md
   n8n/
   app.py
   .env.example
@@ -80,3 +84,4 @@ studybuddy-14days/
 
 ### Phase 3: Chat with Your Documents (Days 8-11)
 - **Day 8:** Built `studybuddy/loaders.py` (`load_pdf`, `load_text`, `load_web`, `load_all`) using `PyPDFLoader`, `TextLoader`, and `WebBaseLoader`; added `summarise_chain`, `reduce_chain`, `summarise_stuff()`, and `summarise_map_reduce()` to `studybuddy/chains.py`; added a **Summarise my notes** button to `app.py`; tested loading `data/os_deadlocks.pdf`, `data/dns_notes.txt`, and Wikipedia ACID, comparing stuff (1.51s, 1 call, truncated at 8,000 chars) vs. map-reduce (7.57s, 5 calls, all 4 pages) (`daily/day08.md`)
+- **Day 9:** Built `studybuddy/kb.py` with `split_docs()` (`chunk_size=1000`, `chunk_overlap=200`) and local Hugging Face embeddings (`all-MiniLM-L6-v2`, 384 dims); benchmarked chunk sizes 300/1000/2000 on 5 docs (13,140 chars) and ran 6x6 cosine similarity tests (`daily/day09.md`)
