@@ -1,9 +1,11 @@
 langchain
+langchain-chroma
 langchain-community
 langchain-groq
 langchain-huggingface
 langchain-ollama
 langchain-text-splitters
+chromadb>=1.5.2
 numpy
 python-dotenv
 pypdf
