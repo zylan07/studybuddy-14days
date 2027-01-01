@@ -2,16 +2,18 @@
 
 StudyBuddy is an AI study assistant for Core Computer Science fundamentals (Operating Systems, DBMS, and Computer Networks), built across the 14 Days of AI Agents challenge by Indian Data Club and Codebasics. Over 14 days, it evolves from basic LLM API calls and LangChain prompt chains into structured flashcards and quizzes, conversation memory, a Streamlit web interface, a document-grounded RAG pipeline with source citations, and an n8n AI Agent backed by a persistent vector database and NVIDIA NIMs.
 
-## StudyBuddy v0.1 Preview
+## StudyBuddy v0.2 Preview
 
-![StudyBuddy v0.1 Web App](assets/studybuddy-v0.1.png)
+![StudyBuddy v0.2 Ask My Notes RAG Mode](assets/studybuddy-v0.2.png)
 
-## Features (So Far)
+*(Previous milestone: [StudyBuddy v0.1 Preview](assets/studybuddy-v0.1.png))*
+
+## Features (v0.2)
+- **Ask My Notes (RAG with Sources):** Retrieves the top `k` chunks (default `k=6`, configurable 2–6 with `similarity` or `mmr`) from Chroma, answers strictly from `data/`, prints `[source p.X]` citations (1-based page labels), displays the raw retrieved chunks inside an `st.expander`, and replies `"I don't know from these notes."` when unsupported.
 - **Chat with Memory:** Conversational Core CS tutor using a pinned system persona and sliding-window memory (`1 system + last 10 messages`), persisted across reruns via `st.session_state` with a live memory counter in the sidebar.
 - **Two-Step Explain Workflow:** Takes a topic and depth level (`school`, `college`, or `professional`), runs `study_chain`, and outputs 3 concise revision bullet points.
 - **Structured Flashcards:** Generates 5 Pydantic-validated Q&A cards via `with_structured_output()` and renders each card inside a collapsible `st.expander`, backed by retry handling for occasional tool-call formatting slips.
 - **Document Loading & Summarisation:** Loads PDF and TXT notes from `data/` (plus public web pages via `WebBaseLoader`) with preserved source/page metadata, and summarises notes using either **stuff** (fast, single prompt) or **map-reduce** (multi-page batch + reduce).
-- **Chunking, Local Embeddings & Vector Store:** Splits loaded notes (`chunk_size=1000`, `chunk_overlap=200`), embeds locally on CPU via `sentence-transformers/all-MiniLM-L6-v2` (384 dims), persists vectors in Chroma (`chroma_db/`, gitignored) with duplicate-indexing protection, and exposes similarity and MMR retrievers via `studybuddy/kb.py`.
 - **Provider Switching:** Swap between Groq cloud models and local Ollama by changing `LLM_PROVIDER` in `.env` without editing app code.
 
 ## Tech Stack (So Far)
@@ -36,12 +38,14 @@ StudyBuddy is an AI study assistant for Core Computer Science fundamentals (Oper
    ```powershell
    .\.venv\Scripts\python.exe -m streamlit run app.py
    ```
+4. Switch **Mode** in the sidebar to **Ask my notes** to query the documents inside `data/`.
 
 ## Current Structure
 ```text
 studybuddy-14days/
   assets/
     studybuddy-v0.1.png
+    studybuddy-v0.2.png
   data/
     dns_notes.txt
     os_deadlocks.pdf
@@ -52,6 +56,7 @@ studybuddy-14days/
     chat.py
     loaders.py
     kb.py
+    rag.py
   daily/
     day01.md
     day02.md
@@ -63,6 +68,7 @@ studybuddy-14days/
     day08.md
     day09.md
     day10.md
+    day11.md
   n8n/
   app.py
   .env.example
@@ -89,3 +95,4 @@ studybuddy-14days/
 - **Day 8:** Built `studybuddy/loaders.py` (`load_pdf`, `load_text`, `load_web`, `load_all`) using `PyPDFLoader`, `TextLoader`, and `WebBaseLoader`; added `summarise_chain`, `reduce_chain`, `summarise_stuff()`, and `summarise_map_reduce()` to `studybuddy/chains.py`; added a **Summarise my notes** button to `app.py`; tested loading `data/os_deadlocks.pdf`, `data/dns_notes.txt`, and Wikipedia ACID, comparing stuff (1.51s, 1 call, truncated at 8,000 chars) vs. map-reduce (7.57s, 5 calls, all 4 pages) (`daily/day08.md`)
 - **Day 9:** Built `studybuddy/kb.py` with `split_docs()` (`chunk_size=1000`, `chunk_overlap=200`) and local Hugging Face embeddings (`all-MiniLM-L6-v2`, 384 dims); benchmarked chunk sizes 300/1000/2000 on 5 docs (13,140 chars) and ran 6x6 cosine similarity tests (`daily/day09.md`)
 - **Day 10:** Completed `studybuddy/kb.py` with `build_index()` (persistent Chroma store in `chroma_db/` with empty-store duplicate guard and cosine HNSW space) and `get_retriever()` (similarity and MMR); added `chroma_db/` to `.gitignore`; tested 5 semantic queries (22-60 ms), `k=2` vs. `k=6`, and normal search vs. MMR (`daily/day10.md`)
+- **Day 11 (v0.2):** Built `studybuddy/rag.py` with `rag_chain` and `ask_notes()` (1-based `[source p.X]` citations and grounded refusal prompt); added **Ask my notes** mode with retrieved-chunk expanders to `app.py`; diagnosed and fixed a `k=4` retrieval miss by raising `DEFAULT_K` to `6`, achieving 7/7 passing checks, and tagged release `v0.2` (`daily/day11.md`)
